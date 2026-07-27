@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3 \"E:/Project_Novel/local_rewrite_system/.claude/hooks/codex-review-gate.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

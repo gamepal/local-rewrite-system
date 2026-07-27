@@ -1,0 +1,127 @@
+# Development example. Model identities are intentionally unpinned.
+schema_version: 1
+run_mode: development
+experiment_id: development-example
+run_id: development-run
+input: novel/source.txt
+workspace: workspace/development-run
+output_dir: output/development-run
+
+book:
+  title: Rewrite Draft
+  total_chapters: 60
+  target_min_effective_chars: 60000
+  hard_max_effective_chars: 100000
+  normal_chapter_reference_min: 900
+  normal_chapter_reference_max: 1500
+  critical_chapter_reference_min: 1500
+  critical_chapter_reference_max: 2200
+
+providers:
+  deepseek:
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+    identity_capability: none
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    identity_capability: none
+  zai:
+    base_url: https://api.z.ai/api/paas/v4
+    api_key_env: ZAI_API_KEY
+    identity_capability: none
+
+profiles:
+  utility:
+    provider: deepseek
+    primary: {model: deepseek-v4-flash, identity_mode: none, expected_identity: null}
+    fallbacks: []
+    supports_temperature: true
+    supports_reasoning_effort: false
+  architect:
+    provider: openrouter
+    primary: {model: openai/gpt-5.4, identity_mode: none, expected_identity: null}
+    fallbacks: []
+    supports_temperature: true
+    supports_reasoning_effort: true
+  writer:
+    provider: openrouter
+    primary: {model: openai/gpt-5.4, identity_mode: none, expected_identity: null}
+    fallbacks: []
+    supports_temperature: true
+    supports_reasoning_effort: true
+  editorial_reviewer:
+    provider: zai
+    primary: {model: glm-5.2, identity_mode: none, expected_identity: null}
+    fallbacks: []
+    supports_temperature: true
+    supports_reasoning_effort: false
+  continuity_reviewer:
+    provider: openrouter
+    primary: {model: openai/gpt-4o, identity_mode: none, expected_identity: null}
+    fallbacks: []
+    supports_temperature: true
+    supports_reasoning_effort: true
+
+tasks:
+  extract_source: {profile: utility, temperature: 0.1, reasoning_effort: low, max_output_tokens: 2048}
+  merge_source_notes: {profile: utility, temperature: 0.1, reasoning_effort: low, max_output_tokens: 2048}
+  synthesize_market_card: {profile: architect, temperature: 0.3, reasoning_effort: high, max_output_tokens: 4096}
+  generate_proposal: {profile: architect, temperature: 0.8, reasoning_effort: high, max_output_tokens: 4096}
+  review_proposal_sustainability: {profile: architect, temperature: 0.2, reasoning_effort: low, max_output_tokens: 1024}
+  build_candidate_architecture: {profile: architect, temperature: 0.3, reasoning_effort: high, max_output_tokens: 8192}
+  write_sample_chapter: {profile: writer, temperature: 0.75, reasoning_effort: medium, max_output_tokens: 4096}
+  build_full_architecture: {profile: architect, temperature: 0.3, reasoning_effort: high, max_output_tokens: 16384}
+  write_chapter: {profile: writer, temperature: 0.75, reasoning_effort: medium, max_output_tokens: 4096}
+  extract_handoff: {profile: utility, temperature: 0.1, reasoning_effort: low, max_output_tokens: 1024}
+  extract_fact_delta: {profile: utility, temperature: 0.1, reasoning_effort: low, max_output_tokens: 1024}
+  editorial_review: {profile: editorial_reviewer, temperature: 0.15, reasoning_effort: low, max_output_tokens: 2048}
+  continuity_review: {profile: continuity_reviewer, temperature: 0.1, reasoning_effort: high, max_output_tokens: 2048}
+  patch_chapter: {profile: writer, temperature: 0.3, reasoning_effort: medium, max_output_tokens: 4096}
+  rewrite_chapter: {profile: writer, temperature: 0.6, reasoning_effort: medium, max_output_tokens: 4096}
+  replan_chapter: {profile: architect, temperature: 0.2, reasoning_effort: high, max_output_tokens: 2048}
+  repair_arc: {profile: architect, temperature: 0.2, reasoning_effort: high, max_output_tokens: 4096}
+  repair_book: {profile: architect, temperature: 0.15, reasoning_effort: high, max_output_tokens: 8192}
+  format_deliverables: {profile: utility, temperature: 0.1, reasoning_effort: low, max_output_tokens: 1024}
+
+context:
+  default_recent_chapters: 2
+  dynamic_recent_chapters_min: 1
+  dynamic_recent_chapters_max: 3
+  target_effective_chars_min: 6000
+  target_effective_chars_max: 9000
+  target_effective_chars: 7500
+
+quality:
+  checkpoints: [15, 30, 45, 60]
+  chapter_revision_limit: 2
+  arc_repair_limit: 1
+  book_repair_limit: 1
+
+runtime:
+  max_single_pause_seconds: 1800
+  max_cumulative_paused_seconds: 7200
+  max_pause_cycles: 3
+  health_probe_interval_seconds: 60
+  max_concurrency: 4
+
+budget:
+  per_book_call_limit: 1200
+  per_book_cost_limit: 300.0
+  formal_total_budget: 250000.0
+  full_formal_acceptance_estimate: 100000.0
+  scoring_baseline_rebuild_estimate: 50000.0
+
+human_gate:
+  daily_processing_limit: 20
+  queue_policy: fifo
+
+genre_routing:
+  registry_path: null
+  registry_frozen: false
+  registry_sha256: null
+  selection_strategy: explicit
+  genre_tag: development-example
+
+content_hash: null
+frozen_at: null

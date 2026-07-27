@@ -1,0 +1,32 @@
+# Environment / secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE
+.idea/
+.vscode/
+
+# Local configs (keep the example template)
+config.*.yaml
+!config.example.yaml
+
+# Data / generated content
+novel/
+output/
+workspace/
+
+# OS
+.DS_Store
+Thumbs.db
